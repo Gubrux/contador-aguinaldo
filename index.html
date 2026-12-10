@@ -200,36 +200,29 @@ $('form').addEventListener('submit',e=>{
   try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(err){}
   paintStatic();tick();closePanel();
 });
-// trineo y cascabeles
-let ac=null,master=null,soundOn=true,dir=0;
+// trineo y cascabeles (grabación real: "Sleigh bells.wav", The Midnite Wolf, Wikimedia Commons, CC0)
+const SRC=[['cascabeles.mp3',1],['https://upload.wikimedia.org/wikipedia/commons/transcoded/c/ce/Sleigh_bells.wav/Sleigh_bells.wav.mp3',6.5]];
+let ac=null,master=null,buf=null,bufGain=1,soundOn=true,dir=0;
+try{const AC=window.AudioContext||window.webkitAudioContext;if(AC){ac=new AC();const comp=ac.createDynamicsCompressor();master=ac.createGain();master.gain.value=1;master.connect(comp).connect(ac.destination)}}catch(e){}
+const decode=ab=>new Promise((res,rej)=>{const r=ac.decodeAudioData(ab,res,rej);if(r&&r.then)r.then(res,rej)});
+(async()=>{
+  if(!ac)return;
+  for(const [u,g] of SRC){
+    try{const r=await fetch(u);if(!r.ok)continue;buf=await decode(await r.arrayBuffer());bufGain=g;return}catch(e){}
+  }
+})();
 const unlock=()=>{
-  try{
-    if(!ac){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ac=new AC();master=ac.createGain();master.gain.value=.55;master.connect(ac.destination)}
-    if(ac.state==='suspended')ac.resume();
-    if(ac.state!=='suspended')$('hint').hidden=true;
-    setTimeout(()=>{if(ac&&ac.state==='running')$('hint').hidden=true},300);
-  }catch(e){}
+  try{if(ac&&ac.state==='suspended')ac.resume()}catch(e){}
+  setTimeout(()=>{if(ac&&ac.state==='running')$('hint').hidden=true},300);
 };
 ['click','keydown','touchstart','pointerdown'].forEach(ev=>addEventListener(ev,unlock));
-function ring(t,vol){
-  const base=2300+Math.random()*900;
-  [1,2.76,5.4].forEach((r,i)=>{
-    const o=ac.createOscillator(),g=ac.createGain();
-    o.type='sine';o.frequency.value=base*r;
-    const v=vol/(i+1);
-    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+0.004);g.gain.exponentialRampToValueAtTime(0.0001,t+0.22/(i*.6+1));
-    o.connect(g).connect(master);o.start(t);o.stop(t+0.3);
-  });
-}
 function bells(){
-  if(!ac||!soundOn||ac.state!=='running')return;
-  const now=ac.currentTime+0.05,len=7.5,n=78;
-  for(let i=0;i<n;i++){
-    const k=i/n,env=Math.sin(Math.PI*k),t=now+k*len+Math.random()*0.03;
-    const shake=i%4<2?1:.55;
-    ring(t,.09*env*shake+.004);
-    if(i%3===0)ring(t+0.018,.05*env+.002);
-  }
+  if(!ac||!buf||!soundOn||ac.state!=='running')return;
+  const src=ac.createBufferSource(),g=ac.createGain(),t=ac.currentTime+0.05,len=Math.min(7.3,buf.duration);
+  src.buffer=buf;
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(bufGain,t+0.5);
+  g.gain.setValueAtTime(bufGain,t+len-1.3);g.gain.exponentialRampToValueAtTime(0.0001,t+len);
+  src.connect(g).connect(master);src.start(t,0,len);
 }
 const santa=$('santa');
 function fly(){
