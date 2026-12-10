@@ -26,8 +26,8 @@ body{margin:0;background:radial-gradient(120% 90% at 50% 0%,#c41e26 0%,var(--bg)
 .snow{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .snow i{position:absolute;top:-2vh;width:.6vh;height:.6vh;border-radius:50%;background:#fff;opacity:.5;animation:fall linear infinite}
 @keyframes fall{to{transform:translateY(104vh)}}
-.kicker{font-weight:700;font-size:clamp(16px,2.6vh,34px);color:var(--gold);letter-spacing:.02em;margin:0}
-h1{font:400 clamp(32px,8vh,110px)/1.02 Anton,Impact,sans-serif;margin:.6vh 0 0;text-wrap:balance}
+h1{font:400 clamp(40px,11vh,150px)/1 Anton,Impact,sans-serif;margin:0;color:var(--gold)}
+.sub{font:400 clamp(32px,9vh,120px)/1.05 Anton,Impact,sans-serif;margin:1vh 0 0;text-wrap:balance}
 .main{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1vh}
 .days{display:flex;align-items:baseline;justify-content:center;gap:2vw}
 .days b{font:400 clamp(120px,42vh,560px)/.9 Anton,Impact,sans-serif;color:var(--ink);text-shadow:0 1.2vh 0 var(--bg2),0 2vh 4vh rgba(0,0,0,.35)}
@@ -38,15 +38,13 @@ h1{font:400 clamp(32px,8vh,110px)/1.02 Anton,Impact,sans-serif;margin:.6vh 0 0;t
 .unit small{display:block;font-size:clamp(13px,2.4vh,32px);color:var(--soft)}
 .foot{font-size:clamp(14px,2.6vh,34px);color:var(--soft);margin:0}
 .foot strong{color:var(--gold)}
-.done h1{color:var(--gold)}
 .party{display:none;font:400 clamp(60px,22vh,300px)/1 Anton,Impact,sans-serif;color:var(--gold)}
-.done .party{display:block}.done .days,.done .clock{display:none}
+.done .party{display:block}.done .days,.done .clock,.done .sub{display:none}
 </style>
 <main class="stage" id="stage">
   <div class="snow" id="snow"></div>
   <header>
-    <p class="kicker" id="kicker">Cuenta regresiva</p>
-    <h1 id="title">Faltan para el aguinaldo</h1>
+    <h1 id="top">Faltan</h1>
   </header>
   <section class="main">
     <div class="days"><b id="d">–</b><span id="dl">días</span></div>
@@ -55,6 +53,7 @@ h1{font:400 clamp(32px,8vh,110px)/1.02 Anton,Impact,sans-serif;margin:.6vh 0 0;t
       <div class="unit"><b id="m">--</b><small>minutos</small></div>
       <div class="unit"><b id="s">--</b><small>segundos</small></div>
     </div>
+    <p class="sub" id="title">para el aguinaldo</p>
     <div class="party" id="party">¡Hoy cobramos!</div>
   </section>
   <p class="foot" id="foot">Fecha de pago: <strong id="fd">15 de diciembre</strong></p>
@@ -83,7 +82,7 @@ body.ui .tools{opacity:1}
 <div class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="pt">
   <form class="card" id="form">
     <h2 id="pt">Ajustes del contador</h2>
-    <label>Título<input id="iTitle" maxlength="60"></label>
+    <label>Texto debajo del contador<input id="iTitle" maxlength="60"></label>
     <label>Fecha de pago<input id="iDate" type="date" required></label>
     <label>Hora<input id="iTime" type="time" required></label>
     <p>Se guarda solo en este televisor. La hora se toma del reloj del equipo.</p>
@@ -97,8 +96,8 @@ body.ui .tools{opacity:1}
 
 <script>
 {
-const DEF={title:'Faltan para el aguinaldo',date:'2026-12-15',time:'00:00'};
-const KEY='contador-aguinaldo-v1';
+const DEF={title:'para el aguinaldo',date:'2026-12-15',time:'00:00'};
+const KEY='contador-aguinaldo-v2';
 let cfg={...DEF};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.date&&s.time)cfg={...DEF,...s}}catch(e){}
 
@@ -116,10 +115,10 @@ function tick(){
   const diff=target()-new Date();
   const st=$('stage');
   if(diff<=0){
-    st.classList.add('done');$('kicker').textContent='¡Llegó el día!';
+    st.classList.add('done');$('top').textContent='¡Llegó el día!';
     $('party').textContent='¡Hoy cobramos!';return;
   }
-  st.classList.remove('done');$('kicker').textContent='Cuenta regresiva';
+  st.classList.remove('done');$('top').textContent='Faltan';
   const tot=Math.floor(diff/1000),d=Math.floor(tot/86400),h=Math.floor(tot%86400/3600),m=Math.floor(tot%3600/60),s=tot%60;
   $('d').textContent=d;$('dl').textContent=d===1?'día':'días';
   $('h').textContent=pad(h);$('m').textContent=pad(m);$('s').textContent=pad(s);
