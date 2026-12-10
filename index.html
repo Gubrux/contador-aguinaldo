@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cuenta regresiva aguinaldo</title>
+<meta name="claude:search" content="Cuenta regresiva a pantalla completa para mostrar en televisores de oficina. Muestra en números enormes los días, horas, minutos y segundos que faltan para el pago del aguinaldo. Fondo rojo festivo con detalles dorados, estilo cartel navideño. Se puede cambiar la fecha y el título desde un panel de ajustes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: festivo, claro, legible a 5 metros de distancia
+   IDEA: cartel navideño de oficina / marcador de estadio
+   PICTURE: los números gigantes del contador son el cartel
+   COLOUR and TYPE: rojo navidad a sangre, dorado de acento, blanco; Anton para cifras, Archivo para textos
+   LAYOUT: una sola pantalla 16:9, título arriba, días enormes al centro, hh:mm:ss debajo */
+:root{color-scheme:dark;--bg:#a5121b;--bg2:#6e0a10;--ink:#fff7ec;--gold:#f2c14e;--soft:rgba(255,247,236,.72)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 90% at 50% 0%,#c41e26 0%,var(--bg) 45%,var(--bg2) 100%);color:var(--ink);font:500 16px/1.4 Archivo,system-ui,sans-serif;overflow:hidden;cursor:default}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.stage{position:relative;height:100vh;display:grid;grid-template-rows:auto 1fr auto;padding:4vh 5vw;text-align:center}
+.snow{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.snow i{position:absolute;top:-2vh;width:.6vh;height:.6vh;border-radius:50%;background:#fff;opacity:.5;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(104vh)}}
+.kicker{font-weight:700;font-size:clamp(16px,2.6vh,34px);color:var(--gold);letter-spacing:.02em;margin:0}
+h1{font:400 clamp(32px,8vh,110px)/1.02 Anton,Impact,sans-serif;margin:.6vh 0 0;text-wrap:balance}
+.main{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1vh}
+.days{display:flex;align-items:baseline;justify-content:center;gap:2vw}
+.days b{font:400 clamp(120px,42vh,560px)/.9 Anton,Impact,sans-serif;color:var(--ink);text-shadow:0 1.2vh 0 var(--bg2),0 2vh 4vh rgba(0,0,0,.35)}
+.days span{font:400 clamp(36px,11vh,150px)/1 Anton,Impact,sans-serif;color:var(--gold)}
+.clock{display:flex;justify-content:center;gap:2.5vw}
+.unit{background:rgba(0,0,0,.22);border:2px solid rgba(242,193,78,.45);border-radius:2vh;padding:1.2vh 2.2vw;min-width:14vw}
+.unit b{display:block;font:400 clamp(40px,12vh,170px)/1 Anton,Impact,sans-serif;font-variant-numeric:tabular-nums}
+.unit small{display:block;font-size:clamp(13px,2.4vh,32px);color:var(--soft)}
+.foot{font-size:clamp(14px,2.6vh,34px);color:var(--soft);margin:0}
+.foot strong{color:var(--gold)}
+.done h1{color:var(--gold)}
+.party{display:none;font:400 clamp(60px,22vh,300px)/1 Anton,Impact,sans-serif;color:var(--gold)}
+.done .party{display:block}.done .days,.done .clock{display:none}
+</style>
+<main class="stage" id="stage">
+  <div class="snow" id="snow"></div>
+  <header>
+    <p class="kicker" id="kicker">Cuenta regresiva</p>
+    <h1 id="title">Faltan para el aguinaldo</h1>
+  </header>
+  <section class="main">
+    <div class="days"><b id="d">–</b><span id="dl">días</span></div>
+    <div class="clock">
+      <div class="unit"><b id="h">--</b><small>horas</small></div>
+      <div class="unit"><b id="m">--</b><small>minutos</small></div>
+      <div class="unit"><b id="s">--</b><small>segundos</small></div>
+    </div>
+    <div class="party" id="party">¡Hoy cobramos!</div>
+  </section>
+  <p class="foot" id="foot">Fecha de pago: <strong id="fd">15 de diciembre</strong></p>
+</main>
+
+<style>
+.tools{position:fixed;right:2vw;bottom:2vh;display:flex;gap:10px;opacity:0;transition:opacity .3s}
+body.ui .tools{opacity:1}
+.tools button,.panel button{font:700 16px Archivo,sans-serif;min-height:44px;padding:0 18px;border-radius:12px;border:2px solid var(--gold);background:rgba(0,0,0,.35);color:var(--ink);cursor:pointer}
+.tools button:focus-visible,.panel :focus-visible{outline:3px solid #fff;outline-offset:2px}
+.panel{position:fixed;inset:0;display:none;place-items:center;background:rgba(0,0,0,.55)}
+.panel.open{display:grid}
+.card{background:#fff7ec;color:#2a0507;border-radius:18px;padding:28px;width:min(460px,92vw);display:grid;gap:14px}
+.card h2{margin:0;font:400 32px Anton,sans-serif;color:var(--bg)}
+.card label{display:grid;gap:6px;font-weight:700}
+.card input{font:16px Archivo,sans-serif;min-height:44px;padding:0 12px;border:2px solid #d9c9b5;border-radius:10px;background:#fff;color:#2a0507}
+.card .row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.card .row button{border-color:var(--bg);color:var(--bg);background:transparent}
+.card .row button.pri{background:var(--bg);color:#fff}
+.card p{margin:0;font-size:14px;color:#6b4a45}
+</style>
+<div class="tools" id="tools">
+  <button id="fs" type="button">Pantalla completa</button>
+  <button id="cfg" type="button">Ajustes</button>
+</div>
+<div class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="pt">
+  <form class="card" id="form">
+    <h2 id="pt">Ajustes del contador</h2>
+    <label>Título<input id="iTitle" maxlength="60"></label>
+    <label>Fecha de pago<input id="iDate" type="date" required></label>
+    <label>Hora<input id="iTime" type="time" required></label>
+    <p>Se guarda solo en este televisor. La hora se toma del reloj del equipo.</p>
+    <div class="row">
+      <button type="button" id="reset">Restablecer</button>
+      <button type="button" id="cancel">Cancelar</button>
+      <button type="submit" class="pri">Guardar</button>
+    </div>
+  </form>
+</div>
+
+<script>
+{
+const DEF={title:'Faltan para el aguinaldo',date:'2026-12-15',time:'00:00'};
+const KEY='contador-aguinaldo-v1';
+let cfg={...DEF};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.date&&s.time)cfg={...DEF,...s}}catch(e){}
+
+const $=id=>document.getElementById(id);
+const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const pad=n=>String(n).padStart(2,'0');
+const target=()=>{const [y,mo,d]=cfg.date.split('-').map(Number);const [h,mi]=cfg.time.split(':').map(Number);return new Date(y,mo-1,d,h,mi,0)};
+
+function paintStatic(){
+  $('title').textContent=cfg.title;
+  const t=target();
+  $('fd').textContent=t.getDate()+' de '+MESES[t.getMonth()]+(cfg.time!=='00:00'?' · '+cfg.time+' h':'');
+}
+function tick(){
+  const diff=target()-new Date();
+  const st=$('stage');
+  if(diff<=0){
+    st.classList.add('done');$('kicker').textContent='¡Llegó el día!';
+    $('party').textContent='¡Hoy cobramos!';return;
+  }
+  st.classList.remove('done');$('kicker').textContent='Cuenta regresiva';
+  const tot=Math.floor(diff/1000),d=Math.floor(tot/86400),h=Math.floor(tot%86400/3600),m=Math.floor(tot%3600/60),s=tot%60;
+  $('d').textContent=d;$('dl').textContent=d===1?'día':'días';
+  $('h').textContent=pad(h);$('m').textContent=pad(m);$('s').textContent=pad(s);
+}
+paintStatic();tick();
+setInterval(tick,1000);
+
+// nieve suave
+const sn=$('snow');let html='';
+for(let i=0;i<40;i++){html+=`<i style="left:${(i*37)%100}%;animation-duration:${8+(i*7)%10}s;animation-delay:-${(i*13)%18}s;transform:scale(${.6+(i%5)*.25})"></i>`}
+sn.innerHTML=html;
+
+// botones visibles solo al mover el mouse o tocar
+let hideT;
+const showUI=()=>{document.body.classList.add('ui');document.body.style.cursor='default';clearTimeout(hideT);hideT=setTimeout(()=>{document.body.classList.remove('ui');document.body.style.cursor='none'},3000)};
+['mousemove','touchstart','keydown'].forEach(ev=>addEventListener(ev,showUI,{passive:true}));
+showUI();
+
+$('fs').addEventListener('click',async()=>{
+  try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){}
+});
+const openPanel=()=>{$('iTitle').value=cfg.title;$('iDate').value=cfg.date;$('iTime').value=cfg.time;$('panel').classList.add('open');$('iTitle').focus()};
+const closePanel=()=>$('panel').classList.remove('open');
+$('cfg').addEventListener('click',openPanel);
+$('cancel').addEventListener('click',closePanel);
+$('reset').addEventListener('click',()=>{cfg={...DEF};try{localStorage.removeItem(KEY)}catch(e){}paintStatic();tick();closePanel()});
+$('form').addEventListener('submit',e=>{
+  e.preventDefault();
+  cfg={title:$('iTitle').value.trim()||DEF.title,date:$('iDate').value||DEF.date,time:$('iTime').value||DEF.time};
+  try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(err){}
+  paintStatic();tick();closePanel();
+});
+addEventListener('keydown',e=>{if(e.key==='Escape')closePanel();if((e.key==='a'||e.key==='A')&&!$('panel').classList.contains('open'))openPanel()});
+}
+</script>
+</body>
+</html>
