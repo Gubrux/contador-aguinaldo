@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cuenta regresiva aguinaldo</title>
-<meta name="claude:search" content="Cuenta regresiva a pantalla completa para mostrar en televisores de oficina. Muestra en números enormes los días, horas, minutos y segundos que faltan para el pago del aguinaldo. Fondo rojo festivo con detalles dorados, estilo cartel navideño. Cada minuto cruza un trineo de Papá Noel con renos y suenan cascabeles. Se puede cambiar la fecha y el texto desde un panel de ajustes.">
+<meta name="claude:search" content="Cuenta regresiva a pantalla completa para mostrar en televisores de oficina. Muestra en números enormes los días, horas, minutos y segundos que faltan para el pago del aguinaldo. Fondo rojo festivo con detalles dorados, estilo cartel navideño. Cada minuto cruza un trineo de Papá Noel con renos, y una vez por hora suenan cascabeles. Se puede cambiar la fecha y el texto desde un panel de ajustes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -216,8 +216,12 @@ const unlock=()=>{
   setTimeout(()=>{if(ac&&ac.state==='running')$('hint').hidden=true},300);
 };
 ['click','keydown','touchstart','pointerdown'].forEach(ev=>addEventListener(ev,unlock));
+let lastBell=-Infinity;
+const BELL_EVERY=60*60*1000;
 function bells(){
   if(!ac||!buf||!soundOn||ac.state!=='running')return;
+  if(Date.now()-lastBell<BELL_EVERY)return;
+  lastBell=Date.now();
   const src=ac.createBufferSource(),g=ac.createGain(),t=ac.currentTime+0.05,len=Math.min(7.3,buf.duration);
   src.buffer=buf;
   g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(bufGain,t+0.5);
