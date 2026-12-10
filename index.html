@@ -15,14 +15,14 @@
    LAYOUT: una sola pantalla 16:9, título arriba, días enormes al centro, hh:mm:ss debajo */
 :root{color-scheme:dark;--bg:#a5121b;--bg2:#6e0a10;--ink:#fff7ec;--gold:#f2c14e;--soft:rgba(255,247,236,.72)}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html,body{height:100%;width:100%;overflow:hidden;overscroll-behavior:none}
 body{margin:0;background:radial-gradient(120% 90% at 50% 0%,#c41e26 0%,var(--bg) 45%,var(--bg2) 100%);color:var(--ink);font:500 16px/1.4 Archivo,system-ui,sans-serif;overflow:hidden;cursor:default}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <style>
-.stage{position:relative;height:100vh;display:grid;grid-template-rows:auto 1fr auto;padding:4vh 5vw;text-align:center}
+.stage{position:relative;height:100vh;width:100%;overflow:hidden;display:grid;grid-template-rows:auto 1fr auto;padding:4vh 5vw;text-align:center}
 .snow{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .snow i{position:absolute;top:-2vh;width:.6vh;height:.6vh;border-radius:50%;background:#fff;opacity:.5;animation:fall linear infinite}
 @keyframes fall{to{transform:translateY(104vh)}}
@@ -38,6 +38,7 @@ h1{font:400 clamp(40px,11vh,150px)/1 Anton,Impact,sans-serif;margin:0;color:var(
 .unit small{display:block;font-size:clamp(13px,2.4vh,32px);color:var(--soft)}
 .foot{font-size:clamp(14px,2.6vh,34px);color:var(--soft);margin:0}
 .foot strong{color:var(--gold)}
+.sky{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0;contain:strict}
 .santa{position:absolute;top:13vh;left:0;width:clamp(200px,28vw,440px);pointer-events:none;z-index:0;opacity:.95}
 .santa{opacity:0}
 .stage>header,.stage>.main,.stage>.foot{position:relative;z-index:1}
@@ -54,7 +55,7 @@ h1{font:400 clamp(40px,11vh,150px)/1 Anton,Impact,sans-serif;margin:0;color:var(
 </style>
 <main class="stage" id="stage">
   <div class="snow" id="snow"></div>
-  <div class="santa" id="santa" aria-hidden="true">
+  <div class="sky" aria-hidden="true"><div class="santa" id="santa">
     <svg viewBox="0 0 400 130" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <g id="deer">
@@ -89,7 +90,7 @@ h1{font:400 clamp(40px,11vh,150px)/1 Anton,Impact,sans-serif;margin:0;color:var(
       <path d="M36 90 v10 M128 90 v10" stroke="#f2c14e" stroke-width="4"/>
       <path d="M14 98 q-8 10 6 12 h150 q14 0 18-16" stroke="#f2c14e" stroke-width="5" fill="none" stroke-linecap="round"/>
     </svg>
-  </div>
+  </div></div>
   <header>
     <h1 id="top">Faltan</h1>
   </header>
