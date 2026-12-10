@@ -48,8 +48,6 @@ h1{font:400 clamp(40px,11vh,150px)/1 Anton,Impact,sans-serif;margin:0;color:var(
 @keyframes bob{50%{transform:translateY(-1.4vh) rotate(-2deg)}}
 @keyframes ltr{0%{opacity:1;transform:translate(-32vw,5vh)}50%{transform:translate(36vw,-3vh)}100%{opacity:1;transform:translate(104vw,4vh)}}
 @keyframes rtl{0%{opacity:1;transform:translate(104vw,4vh) scaleX(-1)}50%{transform:translate(36vw,-3vh) scaleX(-1)}100%{opacity:1;transform:translate(-32vw,5vh) scaleX(-1)}}
-.hint{position:fixed;left:2vw;bottom:2vh;font-size:clamp(13px,1.8vh,22px);color:var(--soft);background:rgba(0,0,0,.25);padding:.6vh 1vw;border-radius:1vh}
-.hint[hidden]{display:none}
 .party{display:none;font:400 clamp(60px,22vh,300px)/1 Anton,Impact,sans-serif;color:var(--gold)}
 .done .party{display:block}.done .days,.done .clock,.done .sub{display:none}
 </style>
@@ -123,7 +121,6 @@ body.ui .tools{opacity:1}
 .card .row button.pri{background:var(--bg);color:#fff}
 .card p{margin:0;font-size:14px;color:#6b4a45}
 </style>
-<p class="hint" id="hint">Presioná una tecla o tocá la pantalla para activar los cascabeles</p>
 <div class="tools" id="tools">
   <button id="fs" type="button">Pantalla completa</button>
   <button id="snd" type="button">Sonido: sí</button>
@@ -214,7 +211,6 @@ const decode=ab=>new Promise((res,rej)=>{const r=ac.decodeAudioData(ab,res,rej);
 })();
 const unlock=()=>{
   try{if(ac&&ac.state==='suspended')ac.resume()}catch(e){}
-  setTimeout(()=>{if(ac&&ac.state==='running')$('hint').hidden=true},300);
 };
 ['click','keydown','touchstart','pointerdown'].forEach(ev=>addEventListener(ev,unlock));
 let lastBell=-Infinity;
