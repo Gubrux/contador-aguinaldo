@@ -48,7 +48,10 @@ h1{font:400 clamp(40px,11vh,150px)/1 Anton,Impact,sans-serif;margin:0;color:var(
 @keyframes bob{50%{transform:translateY(-1.4vh) rotate(-2deg)}}
 @keyframes ltr{0%{opacity:1;transform:translate(-32vw,5vh)}50%{transform:translate(36vw,-3vh)}100%{opacity:1;transform:translate(104vw,4vh)}}
 @keyframes rtl{0%{opacity:1;transform:translate(104vw,4vh) scaleX(-1)}50%{transform:translate(36vw,-3vh) scaleX(-1)}100%{opacity:1;transform:translate(-32vw,5vh) scaleX(-1)}}
-.party{display:none;font:400 clamp(60px,22vh,300px)/1 Anton,Impact,sans-serif;color:var(--gold)}
+body.paid{background:radial-gradient(120% 90% at 50% 0%,#22a356 0%,#12803f 45%,#07502a 100%)}
+.paid .days b{text-shadow:0 1.2vh 0 #07502a}
+.done h1{font-size:clamp(48px,14vh,190px)}
+.party{display:none;font:400 clamp(44px,min(15vh,9vw),230px)/1.05 Anton,Impact,sans-serif;color:var(--ink);text-wrap:balance;margin-top:2vh;text-shadow:0 1vh 0 #07502a}
 .done .party{display:block}.done .days,.done .clock,.done .sub{display:none}
 </style>
 <main class="stage" id="stage">
@@ -100,7 +103,7 @@ h1{font:400 clamp(40px,11vh,150px)/1 Anton,Impact,sans-serif;margin:0;color:var(
       <div class="unit"><b id="s">--</b><small>segundos</small></div>
     </div>
     <p class="sub" id="title">para el aguinaldo</p>
-    <div class="party" id="party">Hoy cobramos!</div>
+    <div class="party" id="party">¿Dónde se atropella?</div>
   </section>
   <p class="foot" id="foot">Fecha de pago: <strong id="fd">15 de diciembre</strong></p>
 </main>
@@ -162,10 +165,10 @@ function tick(){
   const diff=target()-new Date();
   const st=$('stage');
   if(diff<=0){
-    st.classList.add('done');$('top').textContent='¡Llegó el día!';
-    $('party').textContent='¿Hoy cobramos?';return;
+    st.classList.add('done');document.body.classList.add('paid');$('top').textContent='¡Ya se cobró!';
+    $('party').textContent='¿Dónde se atropella?';return;
   }
-  st.classList.remove('done');$('top').textContent='Faltan';
+  st.classList.remove('done');document.body.classList.remove('paid');$('top').textContent='Faltan';
   const tot=Math.floor(diff/1000),d=Math.floor(tot/86400),h=Math.floor(tot%86400/3600),m=Math.floor(tot%3600/60),s=tot%60;
   $('d').textContent=d;$('dl').textContent=d===1?'día':'días';
   $('h').textContent=pad(h);$('m').textContent=pad(m);$('s').textContent=pad(s);
