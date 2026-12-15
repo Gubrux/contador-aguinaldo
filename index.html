@@ -105,7 +105,6 @@ body.paid{background:radial-gradient(120% 90% at 50% 0%,#22a356 0%,#12803f 45%,#
     <p class="sub" id="title">para el aguinaldo</p>
     <div class="party" id="party">¿Dónde se atropella?</div>
   </section>
-  <p class="foot" id="foot">Fecha de pago: <strong id="fd">15 de diciembre</strong></p>
 </main>
 
 <style>
@@ -158,8 +157,6 @@ const target=()=>{const [y,mo,d]=cfg.date.split('-').map(Number);const [h,mi]=cf
 
 function paintStatic(){
   $('title').textContent=cfg.title;
-  const t=target();
-  $('fd').textContent=t.getDate()+' de '+MESES[t.getMonth()]+(cfg.time!=='00:00'?' · '+cfg.time+' h':'');
 }
 function tick(){
   const diff=target()-new Date();
