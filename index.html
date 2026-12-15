@@ -100,7 +100,7 @@ h1{font:400 clamp(40px,11vh,150px)/1 Anton,Impact,sans-serif;margin:0;color:var(
       <div class="unit"><b id="s">--</b><small>segundos</small></div>
     </div>
     <p class="sub" id="title">para el aguinaldo</p>
-    <div class="party" id="party">¿Hoy cobramos?</div>
+    <div class="party" id="party">Hoy cobramos!</div>
   </section>
   <p class="foot" id="foot">Fecha de pago: <strong id="fd">15 de diciembre</strong></p>
 </main>
@@ -163,7 +163,7 @@ function tick(){
   const st=$('stage');
   if(diff<=0){
     st.classList.add('done');$('top').textContent='¡Llegó el día!';
-    $('party').textContent='¡Hoy cobramos!';return;
+    $('party').textContent='¿Hoy cobramos?';return;
   }
   st.classList.remove('done');$('top').textContent='Faltan';
   const tot=Math.floor(diff/1000),d=Math.floor(tot/86400),h=Math.floor(tot%86400/3600),m=Math.floor(tot%3600/60),s=tot%60;
